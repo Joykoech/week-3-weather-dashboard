@@ -1,0 +1,438 @@
+/* AI-assisted: Claude — asked for a responsive design with a colour theme per weather type */
+
+/* ---------- Themes ----------
+   Every colour is a variable. app.js sets data-theme on <body>,
+   which swaps the variables and recolours the whole page. */
+body {
+  --sky-top: #8ccbea;
+  --sky-bottom: #e0f2fb;
+  --ink: #0f2c3d;
+  --surface: #f6fbfe;
+  --accent: #2c7da6;
+  --icon-sky: #86bde3;
+}
+
+body[data-theme="sunny"] {
+  --sky-top: #ffab3d;
+  --sky-bottom: #ffe493;
+  --ink: #3a2100;
+  --surface: #fff8e4;
+  --accent: #e07b16;
+}
+
+body[data-theme="cloudy"] {
+  --sky-top: #a9b4bf;
+  --sky-bottom: #dfe4e8;
+  --ink: #1d2833;
+  --surface: #f5f7f8;
+  --accent: #6f7f8f;
+}
+
+body[data-theme="rainy"] {
+  --sky-top: #7f9db8;
+  --sky-bottom: #c3d0da;
+  --ink: #0e2130;
+  --surface: #eff5f9;
+  --accent: #416684;
+}
+
+body[data-theme="snowy"] {
+  --sky-top: #c4e1f3;
+  --sky-bottom: #fbfdff;
+  --ink: #15344b;
+  --surface: #ffffff;
+  --accent: #6ba3c8;
+}
+
+body[data-theme="night"] {
+  --sky-top: #0e1340;
+  --sky-bottom: #43307a;
+  --ink: #f1efff;
+  --surface: #20245c;
+  --accent: #6d6bd1;
+  --icon-sky: #9a98e0;
+}
+
+/* ---------- Base ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Makes sure hidden always wins over display: grid or flex below */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  color: var(--ink);
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 960px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1; /* pushes the footer to the bottom */
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Hidden on screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Header ---------- */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.unit-toggle {
+  display: flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.unit-toggle span {
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.unit-toggle .active {
+  background: var(--ink);
+  color: var(--surface);
+}
+
+/* ---------- Search ---------- */
+.search {
+  display: flex;
+  background: var(--surface);
+  border-radius: 12px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0; /* lets the input shrink on small screens */
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 1.125rem;
+}
+
+.search input::placeholder {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.search-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 600;
+}
+
+.search-button svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.search-extras {
+  margin: 12px 0 28px;
+}
+
+.text-button {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.history,
+.history ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.history {
+  margin-top: 8px;
+  column-gap: 16px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+}
+
+.chip:hover {
+  background: var(--surface);
+}
+
+/* ---------- Messages ---------- */
+.notice {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border-left: 4px solid var(--ink);
+  background: var(--surface);
+}
+
+.message {
+  padding: 56px 24px;
+  border-radius: 20px;
+  background: var(--surface);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+/* ---------- Current weather ---------- */
+.current {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.current h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.temperature {
+  margin-top: 12px;
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.condition {
+  width: 160px;
+  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* OpenWeatherMap icons can be white, orange or dark grey.
+   All of them show up on this mid-blue circle. */
+.icon {
+  border-radius: 50%;
+  background: var(--icon-sky);
+}
+
+.details {
+  grid-column: 1 / -1; /* full width, under both columns */
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1.5px solid var(--accent);
+}
+
+.details dd {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+/* ---------- Forecast ---------- */
+.forecast-title {
+  margin: 28px 0 12px;
+  font-size: 1.25rem;
+}
+
+.forecast-list {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.day h3 {
+  font-size: 1.0625rem;
+}
+
+.day-condition {
+  flex: 1; /* keeps temperatures lined up when a condition wraps */
+}
+
+.day-temps {
+  display: flex;
+  gap: 10px;
+}
+
+.day-temps .high {
+  font-weight: 700;
+}
+
+/* Shows where this day's low-high sits within the whole 5-day range */
+.range {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.range span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* ---------- Loading skeleton ---------- */
+.skeleton {
+  border-radius: 20px;
+  background: var(--surface);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton-current {
+  height: 360px;
+  margin-bottom: 28px;
+}
+
+.skeleton-day {
+  height: 210px;
+  border-radius: 12px;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  padding-top: 32px;
+  text-align: center;
+}
+
+.footer a {
+  color: inherit;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 640px) {
+  .page {
+    padding: 16px;
+  }
+
+  .search {
+    flex-direction: column;
+  }
+
+  .search-button {
+    justify-content: center;
+    padding: 12px;
+    border-radius: 0 0 12px 12px;
+  }
+
+  .current {
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .condition {
+    width: 100px;
+    font-size: 1rem;
+  }
+
+  .current .icon {
+    width: 88px;
+    height: 88px;
+  }
+
+  .details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* One sideways-scrolling row that snaps to each card */
+  .forecast-list {
+    grid-template-columns: repeat(5, 136px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 8px;
+  }
+
+  .day {
+    scroll-snap-align: start;
+  }
+}
+
+/* Respect people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
